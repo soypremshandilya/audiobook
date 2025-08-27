@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Audiobook Maker</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; margin: 2rem; }
+      .card { max-width: 760px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; }
+      .row { margin: 0.75rem 0; }
+      button { background: #111827; color: #fff; border: none; padding: 0.6rem 1.1rem; border-radius: 6px; cursor: pointer; }
+      button[disabled] { opacity: 0.6; cursor: not-allowed; }
+      input[type="file"] { padding: 0.5rem; }
+      .muted { color: #6b7280; font-size: 0.9rem; }
+      .result { margin-top: 1rem; }
+      audio { width: 100%; margin-top: 0.5rem; }
+      pre { white-space: pre-wrap; background: #f9fafb; padding: 0.75rem; border-radius: 6px; border: 1px solid #e5e7eb; }
+      a { color: #2563eb; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Audiobook Maker</h2>
+      <p class="muted">Upload a PDF to generate an audiobook and AI summary.</p>
+      <div class="row">
+        <input id="file" type="file" accept="application/pdf,.pdf" />
+      </div>
+      <div class="row">
+        <button id="go">Create Audiobook</button>
+        <span id="status" class="muted" style="margin-left: 0.75rem"></span>
+      </div>
+
+      <div id="result" class="result" style="display:none">
+        <h3>Result</h3>
+        <div id="audio"></div>
+        <div id="summary"></div>
+      </div>
+    </div>
+
+    <script>
+      const fileInput = document.getElementById('file');
+      const goBtn = document.getElementById('go');
+      const statusEl = document.getElementById('status');
+      const resultEl = document.getElementById('result');
+      const audioEl = document.getElementById('audio');
+      const summaryEl = document.getElementById('summary');
+
+      function setStatus(text) { statusEl.textContent = text; }
+
+      goBtn.addEventListener('click', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) { alert('Please choose a PDF file.'); return; }
+
+        const form = new FormData();
+        form.append('file', file);
+
+        goBtn.disabled = true; setStatus('Uploading and processing...');
+        audioEl.innerHTML = ''; summaryEl.innerHTML = ''; resultEl.style.display = 'none';
+
+        try {
+          const res = await fetch('/api/process', { method: 'POST', body: form });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({ detail: 'Unknown error' }));
+            throw new Error(err.detail || `Error ${res.status}`);
+          }
+          const data = await res.json();
+          setStatus('Done');
+
+          let audioHtml = '';
+          if (data.audio_kind === 'mp3') {
+            audioHtml = `<audio controls src="${data.audio_url}"></audio>\n<p><a href="${data.audio_url}" download>Download MP3</a></p>`;
+          } else {
+            audioHtml = `<p><a href="${data.audio_url}" download>Download ZIP (audio chunks)</a></p>`;
+          }
+          audioEl.innerHTML = audioHtml;
+
+          const summaryLink = `<p><a href="${data.summary_url}" target="_blank">Open summary (txt)</a></p>`;
+          const summaryText = data.summary_text ? `<pre>${data.summary_text}</pre>` : '';
+          summaryEl.innerHTML = `<h4>Summary</h4>${summaryLink}${summaryText}`;
+
+          resultEl.style.display = 'block';
+        } catch (e) {
+          console.error(e);
+          setStatus(e.message || 'Failed');
+          alert('Processing failed: ' + (e.message || 'Unknown error'));
+        } finally {
+          goBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

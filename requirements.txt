@@ -1,0 +1,12 @@
+fastapi==0.112.2
+uvicorn[standard]==0.30.0
+python-multipart==0.0.9
+pdfminer.six==20231228
+PyPDF2==3.0.1
+gTTS==2.5.1
+pyttsx3==2.98
+pydub==0.25.1
+sumy==0.11.0
+openai==1.40.2
+tqdm==4.66.4
+nltk==3.8.1
