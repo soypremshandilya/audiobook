@@ -82,6 +82,7 @@ npm install
 npm run dev
 The application will launch on http://localhost:5173
 📖 How to Use
+
 Open the web app in your browser.
 
 Click "Upload PDF" and select any document from your computer.
@@ -100,19 +101,3 @@ Multi-Language Support: Adding support for Hindi, Spanish, and French PDF conver
 User Accounts: Saving user library history and favorite audiobooks.
 👨‍💻 Author
 Prem Shandilya MCA Final Year Student | AI/ML Specialization UPES, Dehradun
-
----
-
-### **How to Push this to GitHub**
-
-Since you just created this file locally, you need to send it to GitHub so it appears on your page.
-
-1.  Open your terminal.
-2.  Run these commands:
-    ```bash
-    git add README.md
-    git commit -m "Added professional README"
-    git push
-    ```
-
-Refresh your GitHub page, and it will look like a real, professional software project!🚀
