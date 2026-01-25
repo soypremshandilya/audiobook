@@ -1,0 +1,15 @@
+# Ignore Python Environment
+venv/
+__pycache__/
+
+# Ignore Generated Files
+generated_audio/
+*.mp3
+*.wav
+
+# Ignore Node Modules (Frontend)
+node_modules/
+dist/
+
+# Ignore Environment Variables
+.env
