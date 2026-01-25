@@ -69,7 +69,7 @@ def convert_pdf_to_audio():
 
 @app.route('/audio/<path:filename>')
 def serve_audio(filename):
-    return send_from_directory(AUDIO_FOLDER, filename)
+    return send_from_directory(AUDIO_FOLDER, filename, as_attachment=True)
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

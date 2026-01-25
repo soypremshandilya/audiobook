@@ -1,117 +1,98 @@
 import { useState } from "react";
-import axios from "axios";
 import "./App.css";
 
 function App() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState("");
   const [audioUrl, setAudioUrl] = useState(null);
-  const [textPreview, setTextPreview] = useState("");
+  const [error, setError] = useState("");
 
-  // Handle when you select a PDF file
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
-    setStatus("");
+    setError("");
     setAudioUrl(null);
-    setTextPreview("");
   };
 
-  // Handle when you click the "Convert" button
-  const handleSubmit = async () => {
+  const handleConvert = async () => {
     if (!file) {
-      alert("Please select a PDF file first!");
+      setError("Please select a PDF file first.");
       return;
     }
+
+    setLoading(true);
+    setError("");
 
     const formData = new FormData();
     formData.append("file", file);
 
-    setLoading(true);
-    setStatus("Uploading and processing... (This may take 30-60 seconds)");
-
     try {
-      // 1. Send file to Python Backend
-      const response = await axios.post(
-        "http://127.0.0.1:5000/convert",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
+      // Connect to your Flask Server
+      const response = await fetch("http://127.0.0.1:5000/convert", {
+        method: "POST",
+        body: formData,
+      });
 
-      // 2. Handle Success
-      setStatus("Conversion Successful!");
+      const data = await response.json();
 
-      // Show extracted text
-      setTextPreview(response.data.text_preview);
-
-      // Show Audio Player (This is the line that was commented out before)
-      setAudioUrl(response.data.audio_url);
-    } catch (error) {
-      console.error(error);
-      setStatus(
-        "Error: " +
-          (error.response?.data?.error || "Failed to connect to server"),
-      );
+      if (response.ok) {
+        setAudioUrl(data.audio_url);
+      } else {
+        setError(data.error || "Conversion failed.");
+      }
+    } catch (err) {
+      setError("Failed to connect to the server. Is it running?");
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container">
-      <h1>AI Audiobook Maker 🎧</h1>
-      <p>Upload a PDF to convert it into a human-like voice.</p>
+    <div className="app-container">
+      {/* --- NEW HEADER SECTION --- */}
+      <header className="header-section">
+        <p className="made-by">Made by Prem Shandilya</p>
+        <h1 className="main-title">AI Audiobook Generator</h1>
+      </header>
+      {/* -------------------------- */}
 
-      <div className="upload-section">
+      <div className="card">
+        <p className="instruction">
+          Upload a PDF to convert it into a human-sounding audiobook.
+        </p>
+
         <input
           type="file"
-          accept="application/pdf"
+          accept=".pdf"
           onChange={handleFileChange}
+          className="file-input"
         />
 
-        <button onClick={handleSubmit} disabled={loading || !file}>
-          {loading ? "Processing (AI is thinking)..." : "Convert to Audio"}
+        <button
+          onClick={handleConvert}
+          disabled={loading}
+          className="convert-btn"
+        >
+          {loading ? "Generating Audio..." : "Convert to Audio"}
         </button>
+
+        {error && <p className="error-msg">{error}</p>}
+
+        {audioUrl && (
+          <div className="result-section">
+            <h3>🎧 Your Audiobook is Ready!</h3>
+            <audio controls src={audioUrl} className="audio-player"></audio>
+            <br />
+            <a
+              href={audioUrl}
+              download="audiobook.mp3"
+              className="download-link"
+            >
+              Download MP3
+            </a>
+          </div>
+        )}
       </div>
-
-      {status && (
-        <p>
-          <strong>Status:</strong> {status}
-        </p>
-      )}
-
-      {textPreview && (
-        <div className="result-section">
-          <h3>Extracted Text Preview:</h3>
-          <p
-            style={{
-              background: "#f4f4f4",
-              padding: "15px",
-              borderRadius: "8px",
-              fontStyle: "italic",
-            }}
-          >
-            "{textPreview}..."
-          </p>
-        </div>
-      )}
-
-      {/* The Audio Player Section */}
-      {audioUrl && (
-        <div className="result-section">
-          <h3 style={{ color: "green" }}>Your Audiobook is Ready!</h3>
-          <audio controls src={audioUrl} style={{ width: "100%" }}></audio>
-          <br />
-          <br />
-          <a href={audioUrl} download="audiobook.wav" className="download-btn">
-            Download MP3/WAV
-          </a>
-        </div>
-      )}
     </div>
   );
 }

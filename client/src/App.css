@@ -1,100 +1,159 @@
-/* App.css - Responsive Design */
-:root {
-  --primary-color: #646cff;
-  --bg-color: #f0f2f5;
-  --card-bg: #ffffff;
-  --text-color: #213547;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-  background-color: var(--bg-color);
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  color: var(--text-color);
-}
-
+/* GLOBAL RESET */
 #root {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: #f0f2f5; /* Light grey background for contrast */
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* MAIN CONTAINER */
+.app-container {
   width: 100%;
-}
-
-.container {
-  background: var(--card-bg);
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  max-width: 500px;
+  max-width: 600px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
-h1 {
-  font-size: 2.5em;
+/* HEADER SECTION (Your Name) */
+.header-section {
+  margin-bottom: 2rem;
+}
+
+.made-by {
+  color: #646cff; /* Professional Indigo */
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.main-title {
+  margin-top: 10px;
+  font-size: 2.5rem;
+  color: #1a1a1a;
   line-height: 1.1;
-  margin-bottom: 0.5rem;
 }
 
-.upload-section {
-  margin: 2rem 0;
-  padding: 2rem;
+/* CARD DESIGN */
+.card {
+  background-color: white;
+  padding: 2.5rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Soft shadow for 3D effect */
+  width: 100%;
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px); /* Subtle lift on hover */
+}
+
+.instruction {
+  color: #666;
+  margin-bottom: 20px;
+  font-size: 1.1rem;
+}
+
+/* INPUT & BUTTONS */
+.file-input {
+  display: block;
+  margin: 20px auto;
+  padding: 10px;
   border: 2px dashed #ccc;
   border-radius: 8px;
-  transition: border-color 0.3s;
-}
-
-.upload-section:hover {
-  border-color: var(--primary-color);
-}
-
-input[type="file"] {
-  display: block;
-  margin: 0 auto 1rem;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: var(--primary-color);
-  color: white;
+  width: 80%;
   cursor: pointer;
-  transition: border-color 0.25s;
 }
 
-button:hover {
+.file-input:hover {
+  border-color: #646cff;
+  background-color: #f9f9ff;
+}
+
+.convert-btn {
+  background-color: #646cff;
+  color: white;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-top: 10px;
+}
+
+.convert-btn:hover {
   background-color: #535bf2;
 }
 
-button:disabled {
-  background-color: #ccc;
+.convert-btn:disabled {
+  background-color: #a5a5a5;
   cursor: not-allowed;
 }
 
+/* AUDIO PLAYER & DOWNLOAD */
 .result-section {
-  margin-top: 2rem;
-  text-align: left;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+  animation: fadeIn 0.5s ease-in;
 }
 
-audio {
+.audio-player {
   width: 100%;
-  margin-top: 1rem;
+  margin: 15px 0;
+  outline: none;
 }
 
-.download-btn {
-  background-color: #28a745;
-  margin-top: 1rem;
+.download-link {
   display: inline-block;
+  color: #646cff;
   text-decoration: none;
-  padding: 0.6em 1.2em;
-  border-radius: 8px;
+  font-weight: bold;
+  border: 1px solid #646cff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  transition: all 0.2s;
+}
+
+.download-link:hover {
+  background-color: #646cff;
   color: white;
+}
+
+.error-msg {
+  color: #d32f2f;
+  background-color: #ffebee;
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
