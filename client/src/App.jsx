@@ -27,10 +27,13 @@ function App() {
 
     try {
       // Connect to your Flask Server
-      const response = await fetch("http://127.0.0.1:5000/convert", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        "https://audiobook-api.onrender.com/convert",
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       const data = await response.json();
 
