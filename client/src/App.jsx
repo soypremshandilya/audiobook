@@ -1,18 +1,23 @@
 import React, { useState } from "react";
 import axios from "axios";
+import "./App.css"; // This ensures your beautiful CSS is applied
 
 function App() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [audioUrl, setAudioUrl] = useState("");
+  const [error, setError] = useState("");
 
-  // Replace this with your actual Render URL
+  // Use your live Render Backend URL
   const BACKEND_URL = "https://audiobook-api.onrender.com";
 
   const handleConvert = async () => {
-    if (!file) return alert("Please upload a PDF");
+    if (!file) return;
 
     setLoading(true);
+    setError("");
+    setAudioUrl("");
+
     const formData = new FormData();
     formData.append("file", file);
 
@@ -21,102 +26,71 @@ function App() {
       if (response.data.audio_url) {
         setAudioUrl(response.data.audio_url);
       }
-    } catch (error) {
-      console.error("Error connecting to server:", error);
-      alert(
-        "Failed to connect to the server. Please check your internet or if the server is live.",
+    } catch (err) {
+      console.error("Connection Error:", err);
+      setError(
+        "Failed to connect to the server. Please check if the backend is live.",
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // --- Inline Styles for Quick Layout ---
-  const containerStyle = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "100vh",
-    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-    backgroundColor: "#f8f9fa",
-    padding: "20px",
-    textAlign: "center",
-  };
-
-  const cardStyle = {
-    backgroundColor: "#fff",
-    padding: "40px",
-    borderRadius: "12px",
-    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-    maxWidth: "500px",
-    width: "100%",
-  };
-
-  const buttonStyle = {
-    padding: "12px 24px",
-    fontSize: "16px",
-    backgroundColor: loading ? "#6c757d" : "#007bff",
-    color: "white",
-    border: "none",
-    borderRadius: "6px",
-    cursor: loading ? "not-allowed" : "pointer",
-    marginTop: "20px",
-    transition: "background-color 0.3s",
-  };
-
   return (
-    <div style={containerStyle}>
-      <div style={cardStyle}>
-        <h1 style={{ color: "#333", marginBottom: "10px" }}>
-          AI Audiobook Maker
-        </h1>
-        <p style={{ color: "#666", marginBottom: "30px" }}>
-          Convert your PDF files to high-quality audio instantly.
+    <div className="app-container">
+      {/* HEADER SECTION */}
+      <header className="header-section">
+        <p className="made-by">Final Year Project</p>
+        <h1 className="main-title">AI Audiobook Maker</h1>
+      </header>
+
+      {/* CARD DESIGN */}
+      <main className="card">
+        <p className="instruction">
+          Upload your PDF to generate a high-quality audiobook.
         </p>
 
-        <div style={{ marginBottom: "20px" }}>
-          <input
-            type="file"
-            onChange={(e) => setFile(e.target.files[0])}
-            accept=".pdf"
-            style={{ display: "block", margin: "0 auto" }}
-          />
-        </div>
+        <input
+          type="file"
+          className="file-input"
+          onChange={(e) => setFile(e.target.files[0])}
+          accept=".pdf"
+        />
 
-        <button onClick={handleConvert} disabled={loading} style={buttonStyle}>
-          {loading ? "Converting..." : "Convert to Audio"}
+        <button
+          className="convert-btn"
+          onClick={handleConvert}
+          disabled={loading || !file}
+        >
+          {loading ? "Processing AI Voice..." : "Convert to Audio"}
         </button>
 
+        {/* ERROR MESSAGE */}
+        {error && <div className="error-msg">{error}</div>}
+
+        {/* RESULT SECTION */}
         {audioUrl && (
-          <div
-            style={{
-              marginTop: "30px",
-              borderTop: "1px solid #eee",
-              paddingTop: "20px",
-            }}
-          >
+          <section className="result-section">
             <p style={{ color: "#28a745", fontWeight: "bold" }}>
-              Success! Your audio is ready.
+              Success! Audio Generated.
             </p>
-            <a href={audioUrl} download>
-              <button
-                style={{
-                  ...buttonStyle,
-                  backgroundColor: "#28a745",
-                  marginTop: "10px",
-                }}
-              >
+
+            <audio controls className="audio-player" src={audioUrl}>
+              Your browser does not support the audio element.
+            </audio>
+
+            <div style={{ marginTop: "15px" }}>
+              <a href={audioUrl} className="download-link" download>
                 Download MP3
-              </button>
-            </a>
-          </div>
+              </a>
+            </div>
+          </section>
         )}
 
         <footer style={{ marginTop: "40px", fontSize: "13px", color: "#888" }}>
           Developed by <strong>Prem Shandyila</strong>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }
