@@ -1,101 +1,65 @@
-import { useState } from "react";
-import "./App.css";
+import React, { useState } from "react";
+import axios from "axios";
 
 function App() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(null);
-  const [error, setError] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
 
-  const handleFileChange = (e) => {
-    setFile(e.target.files[0]);
-    setError("");
-    setAudioUrl(null);
-  };
+  // UPDATE THIS URL TO YOUR LIVE RENDER BACKEND URL
+  const BACKEND_URL = "https://audiobook-api.onrender.com";
 
   const handleConvert = async () => {
-    if (!file) {
-      setError("Please select a PDF file first.");
-      return;
-    }
+    if (!file) return alert("Please upload a PDF");
 
     setLoading(true);
-    setError("");
-
     const formData = new FormData();
     formData.append("file", file);
 
     try {
-      // Connect to your Flask Server
-      const response = await fetch(
-        "https://audiobook-api.onrender.com/convert",
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setAudioUrl(data.audio_url);
-      } else {
-        setError(data.error || "Conversion failed.");
-      }
-    } catch (err) {
-      setError("Failed to connect to the server. Is it running?");
-      console.error(err);
+      const response = await axios.post(`${BACKEND_URL}/convert`, formData);
+      setAudioUrl(response.data.audio_url);
+    } catch (error) {
+      console.error("Error connecting to server:", error);
+      alert("Failed to connect to the server. Make sure the backend is live.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="app-container">
-      {/* --- NEW HEADER SECTION --- */}
-      <header className="header-section">
-        <p className="made-by">Made by Prem Shandilya</p>
-        <h1 className="main-title">AI Audiobook Generator</h1>
-      </header>
-      {/* -------------------------- */}
+    <div style={{ textAlign: "center", padding: "50px" }}>
+      <h1>AI Audiobook Maker</h1>
+      <input
+        type="file"
+        onChange={(e) => setFile(e.target.files[0])}
+        accept=".pdf"
+      />
+      <button onClick={handleConvert} disabled={loading}>
+        {loading ? "Converting..." : "Convert to Audio"}
+      </button>
 
-      <div className="card">
-        <p className="instruction">
-          Upload a PDF to convert it into a human-sounding audiobook.
-        </p>
-
-        <input
-          type="file"
-          accept=".pdf"
-          onChange={handleFileChange}
-          className="file-input"
-        />
-
-        <button
-          onClick={handleConvert}
-          disabled={loading}
-          className="convert-btn"
-        >
-          {loading ? "Generating Audio..." : "Convert to Audio"}
-        </button>
-
-        {error && <p className="error-msg">{error}</p>}
-
-        {audioUrl && (
-          <div className="result-section">
-            <h3>🎧 Your Audiobook is Ready!</h3>
-            <audio controls src={audioUrl} className="audio-player"></audio>
-            <br />
-            <a
-              href={audioUrl}
-              download="audiobook.mp3"
-              className="download-link"
+      {audioUrl && (
+        <div style={{ marginTop: "20px" }}>
+          <a href={audioUrl} download>
+            <button
+              style={{
+                padding: "10px 20px",
+                backgroundColor: "#28a745",
+                color: "white",
+                border: "none",
+                borderRadius: "5px",
+                cursor: "pointer",
+              }}
             >
               Download MP3
-            </a>
-          </div>
-        )}
-      </div>
+            </button>
+          </a>
+        </div>
+      )}
+      <p style={{ marginTop: "20px", fontSize: "12px", color: "#666" }}>
+        Developed by Prem Shandyila
+      </p>
     </div>
   );
 }
