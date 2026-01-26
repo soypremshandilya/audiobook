@@ -6,7 +6,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [audioUrl, setAudioUrl] = useState("");
 
-  // UPDATE THIS URL TO YOUR LIVE RENDER BACKEND URL
+  // Replace this with your actual Render URL
   const BACKEND_URL = "https://audiobook-api.onrender.com";
 
   const handleConvert = async () => {
@@ -18,48 +18,105 @@ function App() {
 
     try {
       const response = await axios.post(`${BACKEND_URL}/convert`, formData);
-      setAudioUrl(response.data.audio_url);
+      if (response.data.audio_url) {
+        setAudioUrl(response.data.audio_url);
+      }
     } catch (error) {
       console.error("Error connecting to server:", error);
-      alert("Failed to connect to the server. Make sure the backend is live.");
+      alert(
+        "Failed to connect to the server. Please check your internet or if the server is live.",
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div style={{ textAlign: "center", padding: "50px" }}>
-      <h1>AI Audiobook Maker</h1>
-      <input
-        type="file"
-        onChange={(e) => setFile(e.target.files[0])}
-        accept=".pdf"
-      />
-      <button onClick={handleConvert} disabled={loading}>
-        {loading ? "Converting..." : "Convert to Audio"}
-      </button>
+  // --- Inline Styles for Quick Layout ---
+  const containerStyle = {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: "100vh",
+    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    backgroundColor: "#f8f9fa",
+    padding: "20px",
+    textAlign: "center",
+  };
 
-      {audioUrl && (
-        <div style={{ marginTop: "20px" }}>
-          <a href={audioUrl} download>
-            <button
-              style={{
-                padding: "10px 20px",
-                backgroundColor: "#28a745",
-                color: "white",
-                border: "none",
-                borderRadius: "5px",
-                cursor: "pointer",
-              }}
-            >
-              Download MP3
-            </button>
-          </a>
+  const cardStyle = {
+    backgroundColor: "#fff",
+    padding: "40px",
+    borderRadius: "12px",
+    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+    maxWidth: "500px",
+    width: "100%",
+  };
+
+  const buttonStyle = {
+    padding: "12px 24px",
+    fontSize: "16px",
+    backgroundColor: loading ? "#6c757d" : "#007bff",
+    color: "white",
+    border: "none",
+    borderRadius: "6px",
+    cursor: loading ? "not-allowed" : "pointer",
+    marginTop: "20px",
+    transition: "background-color 0.3s",
+  };
+
+  return (
+    <div style={containerStyle}>
+      <div style={cardStyle}>
+        <h1 style={{ color: "#333", marginBottom: "10px" }}>
+          AI Audiobook Maker
+        </h1>
+        <p style={{ color: "#666", marginBottom: "30px" }}>
+          Convert your PDF files to high-quality audio instantly.
+        </p>
+
+        <div style={{ marginBottom: "20px" }}>
+          <input
+            type="file"
+            onChange={(e) => setFile(e.target.files[0])}
+            accept=".pdf"
+            style={{ display: "block", margin: "0 auto" }}
+          />
         </div>
-      )}
-      <p style={{ marginTop: "20px", fontSize: "12px", color: "#666" }}>
-        Developed by Prem Shandyila
-      </p>
+
+        <button onClick={handleConvert} disabled={loading} style={buttonStyle}>
+          {loading ? "Converting..." : "Convert to Audio"}
+        </button>
+
+        {audioUrl && (
+          <div
+            style={{
+              marginTop: "30px",
+              borderTop: "1px solid #eee",
+              paddingTop: "20px",
+            }}
+          >
+            <p style={{ color: "#28a745", fontWeight: "bold" }}>
+              Success! Your audio is ready.
+            </p>
+            <a href={audioUrl} download>
+              <button
+                style={{
+                  ...buttonStyle,
+                  backgroundColor: "#28a745",
+                  marginTop: "10px",
+                }}
+              >
+                Download MP3
+              </button>
+            </a>
+          </div>
+        )}
+
+        <footer style={{ marginTop: "40px", fontSize: "13px", color: "#888" }}>
+          Developed by <strong>Prem Shandyila</strong>
+        </footer>
+      </div>
     </div>
   );
 }
