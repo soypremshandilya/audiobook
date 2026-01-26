@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-import "./App.css"; // This ensures your beautiful CSS is applied
+import "./App.css"; // Utilizing your original CSS file
 
 function App() {
   const [file, setFile] = useState(null);
@@ -8,7 +8,7 @@ function App() {
   const [audioUrl, setAudioUrl] = useState("");
   const [error, setError] = useState("");
 
-  // Use your live Render Backend URL
+  // Replace with your actual Render Backend URL
   const BACKEND_URL = "https://audiobook-api.onrender.com";
 
   const handleConvert = async () => {
@@ -40,7 +40,6 @@ function App() {
     <div className="app-container">
       {/* HEADER SECTION */}
       <header className="header-section">
-        <p className="made-by">Final Year Project</p>
         <h1 className="main-title">AI Audiobook Maker</h1>
       </header>
 
@@ -88,7 +87,7 @@ function App() {
         )}
 
         <footer style={{ marginTop: "40px", fontSize: "13px", color: "#888" }}>
-          Developed by <strong>Prem Shandyila</strong>
+          Developed by <strong>Prem Shandilya</strong>
         </footer>
       </main>
     </div>
