@@ -2,7 +2,7 @@ import os
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
-import PyPDF2
+import PyPDF2 
 from gtts import gTTS
 
 app = Flask(__name__)
